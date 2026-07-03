@@ -105,6 +105,7 @@ const Projects = () => {
       <div
         className="tw-my-8 tw-w-full tw-border-b-2 tw-border-b-primary-200 tw-pb-2"
         data-aos="fade-up"
+        suppressHydrationWarning
       >
         <h3 className="tw-text-2xl tw-font-extrabold tw-uppercase tw-tracking-widest tw-text-primary-100">
           Projects
