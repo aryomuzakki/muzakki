@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useRef } from "react";
-import { ExternalLink } from "lucide-react";
+import React, { useRef, useEffect } from "react";
+import { ExternalLink, ChevronDown } from "lucide-react";
 import BlurIn from "../ui/blur-in";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 interface NavItem {
   label: string;
@@ -16,7 +17,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Experiences", href: "#experiences" },
   { label: "Projects", href: "#projects" },
   { label: "Contact", href: "#contact" },
-  { label: "Auto Blur WA", href: "https://blurwa.muzakki.id", isExternal: true },
 ];
 
 interface NavContentProps {
@@ -46,6 +46,24 @@ const NavContent: React.FC<NavContentProps> = ({ onLinkClick }) => {
 
 const Header: React.FC = () => {
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  const desktopDetailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (detailsRef.current && !detailsRef.current.contains(target)) {
+        detailsRef.current.removeAttribute("open");
+      }
+      if (desktopDetailsRef.current && !desktopDetailsRef.current.contains(target)) {
+        desktopDetailsRef.current.removeAttribute("open");
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -54,11 +72,13 @@ const Header: React.FC = () => {
   ) => {
     if (isExternal) {
       detailsRef.current?.removeAttribute("open");
+      desktopDetailsRef.current?.removeAttribute("open");
       return;
     }
 
     e.preventDefault();
     detailsRef.current?.removeAttribute("open");
+    desktopDetailsRef.current?.removeAttribute("open");
 
     const targetHash = href.replace("#", "");
     const element = document.getElementById(targetHash);
@@ -74,13 +94,64 @@ const Header: React.FC = () => {
           <BlurIn word="M Aryo Muzakki" />
         </p>
       </div>
-      <nav className="tw-text-primary-100">
-        <ul className="tw-hidden tw-items-center tw-justify-center sm:tw-flex lg:tw-gap-x-4">
+      <nav className="tw-my-auto tw-text-primary-100">
+        <ul className="tw-hidden tw-items-center tw-justify-center md:tw-flex lg:tw-gap-x-4">
           <NavContent onLinkClick={handleLinkClick} />
+          <li className="tw-du-dropdown tw-du-dropdown-end">
+            <details
+              ref={desktopDetailsRef}
+              className="tw-group"
+            >
+              <summary className="tw-inline-flex tw-cursor-pointer tw-list-none tw-items-center tw-gap-1.5 !tw-rounded-sm tw-px-4 tw-py-2 tw-transition after:tw-content-none hover:!tw-bg-transparent hover:tw-text-primary-500 focus:!tw-bg-transparent focus:!tw-text-primary-300 focus:!tw-outline-current [&::-webkit-details-marker]:tw-hidden">
+                <BlurIn word="WA Extensions" />
+                <ChevronDown className="tw-h-3.5 tw-w-3.5 tw-transition-transform group-open:tw-rotate-180" />
+              </summary>
+              <ul className="glass-bg-primary tw-du-menu tw-du-dropdown-content tw-z-[20] tw-mt-2 tw-w-56 tw-overflow-hidden tw-rounded-lg tw-p-2 tw-shadow-lg">
+                <li>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <a
+                        href="https://pfwa.muzakki.id"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tw-flex tw-w-full tw-items-center tw-justify-between !tw-rounded-sm hover:tw-text-primary-500"
+                        onClick={() => desktopDetailsRef.current?.removeAttribute("open")}
+                      >
+                        <span>PFWA (Classic)</span>
+                        <ExternalLink className="tw-h-3 tw-w-3" />
+                      </a>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="tw-text-xs">Original Privacy Extension for WhatsApp™ Web</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </li>
+                <li>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <a
+                        href="https://blurwa.muzakki.id"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tw-flex tw-w-full tw-items-center tw-justify-between !tw-rounded-sm hover:tw-text-primary-500"
+                        onClick={() => desktopDetailsRef.current?.removeAttribute("open")}
+                      >
+                        <span>Blur WA (Modern)</span>
+                        <ExternalLink className="tw-h-3 tw-w-3" />
+                      </a>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">
+                      <p className="tw-text-xs">Modern Privacy for WhatsApp Web</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </li>
+              </ul>
+            </details>
+          </li>
         </ul>
         <details
           ref={detailsRef}
-          className="tw-du-dropdown tw-du-dropdown-end sm:!tw-hidden"
+          className="tw-du-dropdown tw-du-dropdown-end md:!tw-hidden"
         >
           <summary className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10 hover:!tw-bg-transparent hover:tw-text-primary-500">
             {/* navigation-20-filled */}
@@ -98,6 +169,55 @@ const Header: React.FC = () => {
           </summary>
           <ul className="glass-bg-primary tw-du-menu tw-du-dropdown-content tw-z-[1] tw-mt-8 tw-w-52 tw-overflow-hidden tw-rounded-lg tw-p-2 tw-shadow">
             <NavContent onLinkClick={handleLinkClick} />
+            <li>
+              <details className="tw-w-full">
+                <summary className="tw-inline-flex tw-w-full tw-items-center tw-justify-between !tw-rounded-sm tw-px-4 tw-py-2 tw-transition hover:!tw-bg-transparent hover:tw-text-primary-500 focus:!tw-bg-transparent focus:!tw-text-primary-300">
+                  <BlurIn word="WA Extensions" />
+                </summary>
+                <ul className="tw-ml-4 tw-mt-1 tw-border-l tw-border-primary-800 tw-pl-2">
+                  <li>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <a
+                          href="https://pfwa.muzakki.id"
+                          onClick={e => handleLinkClick(e, "https://pfwa.muzakki.id", true)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tw-inline-flex tw-w-full tw-items-center tw-justify-between !tw-rounded-sm hover:tw-text-primary-500"
+                        >
+                          <span>PFWA (Classic)</span>
+                          <ExternalLink className="tw-h-3 tw-w-3" />
+                        </a>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="tw-text-xs">
+                          Original Privacy Extension for WhatsApp™ Web
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </li>
+                  <li>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <a
+                          href="https://blurwa.muzakki.id"
+                          onClick={e => handleLinkClick(e, "https://blurwa.muzakki.id", true)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tw-inline-flex tw-w-full tw-items-center tw-justify-between !tw-rounded-sm hover:tw-text-primary-500"
+                        >
+                          <span>Blur WA (Modern)</span>
+                          <ExternalLink className="tw-h-3 tw-w-3" />
+                        </a>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">
+                        <p className="tw-text-xs">Modern Privacy for WhatsApp Web</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </li>
+                </ul>
+              </details>
+            </li>
           </ul>
         </details>
       </nav>

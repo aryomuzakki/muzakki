@@ -5,6 +5,7 @@ import MouseLight from "@/components/MouseLight";
 import AOSWrapper from "@/components/Layout/AOSWrapper";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const nunitoSans = localFont({
   src: [
@@ -55,7 +56,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <MouseLight />
         <AOSWrapper />
-        <NuqsAdapter>{children}</NuqsAdapter>
+        <TooltipProvider delayDuration={0}>
+          <NuqsAdapter>{children}</NuqsAdapter>
+        </TooltipProvider>
       </body>
       <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_SITE_ENV === "production" && process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
     </html>
