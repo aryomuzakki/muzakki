@@ -16,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Experiences", href: "#experiences" },
   { label: "Projects", href: "#projects" },
   { label: "Contact", href: "#contact" },
-  { label: "PFWA", href: "https://pfwa.muzakki.id", isExternal: true },
+  { label: "Auto Blur WA", href: "https://blurwa.muzakki.id", isExternal: true },
 ];
 
 interface NavContentProps {

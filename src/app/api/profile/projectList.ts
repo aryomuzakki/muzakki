@@ -29,6 +29,11 @@ export const projectList = [
       {
         icon: "website",
         url: "https://pfwa.muzakki.id",
+        title: "Privacy Extension For WhatsApp™ Web (Classic)",
+      },
+      {
+        icon: "website",
+        url: "https://blurwa.muzakki.id",
         title: "Privacy for WhatsApp Web (Auto Blur WA)",
       },
     ],

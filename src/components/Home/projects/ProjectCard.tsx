@@ -2,6 +2,12 @@ import React from "react";
 import Link from "next/link";
 import SILoader from "../../SILoader";
 import { ProjectData } from "./types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface ProjectCardProps {
   projectData: ProjectData;
@@ -9,13 +15,34 @@ interface ProjectCardProps {
   onOpenGallery: (project: ProjectData) => void;
 }
 
+const MaybeTooltip = ({
+  title,
+  children,
+}: {
+  title?: string;
+  children: React.ReactElement;
+}) => {
+  if (!title) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{title}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+};
+
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   projectData,
   idx,
   onOpenGallery,
 }) => {
   return (
-    <li
+    <TooltipProvider>
+      <li
       className="tw-flex tw-w-full tw-flex-col tw-gap-y-5 tw-rounded-md tw-bg-primary-800/50 tw-p-7"
       data-aos="fade-up"
       data-aos-delay={25 * idx}
@@ -82,52 +109,55 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                     key={idx2}
                     className="tw-text-primary-300"
                   >
-                    {link?.icon === "github" && (
-                      <a
-                        href={link?.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="tw-transition tw-duration-300 hover:tw-text-primary-50"
-                      >
-                        <SILoader iconName="SiGithub" />
-                        <span className="tw-sr-only">
-                          Open {projectData?.title} Github Repository
-                        </span>
-                      </a>
-                    )}
-                    {link?.icon !== "github" && link?.url?.startsWith("http") ? (
-                      <a
-                        href={link?.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="tw-transition tw-duration-300 hover:tw-text-primary-50"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width={24}
-                          height={24}
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="lucide lucide-globe-icon lucide-globe"
+                    {link?.icon === "github" ? (
+                      <MaybeTooltip title={link?.title}>
+                        <a
+                          href={link?.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="tw-transition tw-duration-300 hover:tw-text-primary-50"
                         >
-                          <circle
-                            cx={12}
-                            cy={12}
-                            r={10}
-                          />
-                          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                          <path d="M2 12h20" />
-                        </svg>
-                        <span className="tw-sr-only">
-                          Open {link?.title || projectData?.title}
-                        </span>
-                      </a>
+                          <SILoader iconName="SiGithub" />
+                          <span className="tw-sr-only">
+                            Open {projectData?.title} Github Repository
+                          </span>
+                        </a>
+                      </MaybeTooltip>
+                    ) : link?.url?.startsWith("http") ? (
+                      <MaybeTooltip title={link?.title}>
+                        <a
+                          href={link?.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="tw-transition tw-duration-300 hover:tw-text-primary-50"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width={24}
+                            height={24}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="lucide lucide-globe-icon lucide-globe"
+                          >
+                            <circle
+                              cx={12}
+                              cy={12}
+                              r={10}
+                            />
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                            <path d="M2 12h20" />
+                          </svg>
+                          <span className="tw-sr-only">
+                            Open {link?.title || projectData?.title}
+                          </span>
+                        </a>
+                      </MaybeTooltip>
                     ) : (
-                      link?.icon !== "github" && (
+                      <MaybeTooltip title={link?.title}>
                         <Link
                           href={link?.url}
                           className="tw-transition tw-duration-300 hover:tw-text-primary-50"
@@ -154,7 +184,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                           </svg>
                           <span className="tw-sr-only">Open {projectData?.title}</span>
                         </Link>
-                      )
+                      </MaybeTooltip>
                     )}
                   </li>
                 );
@@ -162,5 +192,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </ul>
       </div>
     </li>
+    </TooltipProvider>
   );
 };
