@@ -1,10 +1,10 @@
 "use client";
 
 import { Particle } from "jparticles";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const Particles = () => {
-  const particlesRef = useRef(null);
+  const particlesRef = useRef<Particle | null>(null);
 
   useEffect(() => {
     const particleOpts = {

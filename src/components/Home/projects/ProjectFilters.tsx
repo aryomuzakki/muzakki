@@ -38,6 +38,7 @@ export const ProjectFilters: React.FC<ProjectFiltersProps> = ({
           return (
             <button
               key={cat}
+              aria-pressed={isActive}
               onClick={() => onCategoryChange(cat)}
               className={cn(
                 "tw-rounded-full tw-border tw-px-5 tw-py-2 tw-text-sm tw-font-semibold tw-transition-all tw-duration-300",
@@ -60,6 +61,7 @@ export const ProjectFilters: React.FC<ProjectFiltersProps> = ({
             return (
               <button
                 key={t}
+                aria-pressed={isActive}
                 onClick={() => onTagChange(t)}
                 className={cn(
                   "tw-rounded-full tw-border tw-px-3.5 tw-py-1 tw-text-xs tw-transition-all tw-duration-300",

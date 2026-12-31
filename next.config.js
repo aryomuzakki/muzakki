@@ -1,7 +1,6 @@
 /** @type {import("next").NextConfig} */
 
 const { join: pathJoin, dirname: pathDirname } = require("path");
-const CopyWebpackPlugin = require("copy-webpack-plugin");
 const fs = require("fs");
 
 const isDev = process.env.NODE_ENV === "development";
@@ -14,14 +13,26 @@ const publicDir = "./public/dist/js/";
 fs.mkdirSync(publicDir, { recursive: true });
 fs.copyFileSync(pdfWorker, pathJoin(publicDir, "pdf.worker.min.js"));
 
-const cMapsDir = pathJoin(
-  pathDirname(require.resolve("pdfjs-dist/package.json")),
-  "cmaps",
-);
-const standardFontsDir = pathJoin(
-  pathDirname(require.resolve("pdfjs-dist/package.json")),
-  "standard_fonts",
-);
+// react-pdf loads these by URL, so they must be served from public/
+for (const dir of ["cmaps", "standard_fonts"]) {
+  fs.cpSync(pathJoin(pdfjsDistPath, dir), pathJoin("./public", dir), {
+    recursive: true,
+  });
+}
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
 
 const nextConfig = {
   poweredByHeader: false,
@@ -33,6 +44,9 @@ const nextConfig = {
       },
     ];
   },
+  headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
+  // next/image is not used, so keep its public endpoint disabled
+  images: { unoptimized: true },
   eslint: { dirs: ["src"], ignoreDuringBuilds: true },
   typescript: { ignoreBuildErrors: true },
   compiler: {
@@ -47,21 +61,6 @@ const nextConfig = {
   webpack: (config, options) => {
     // for react-pdf to work
     config.resolve.alias.canvas = false;
-
-    config.plugins.push(
-      new CopyWebpackPlugin({
-        patterns: [
-          {
-            from: cMapsDir,
-            to: "cmaps/",
-          },
-          {
-            from: standardFontsDir,
-            to: "standard_fonts/",
-          },
-        ],
-      }),
-    );
 
     return config;
   },

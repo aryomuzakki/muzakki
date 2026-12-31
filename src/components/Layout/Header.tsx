@@ -153,7 +153,7 @@ const Header: React.FC = () => {
           ref={detailsRef}
           className="tw-du-dropdown tw-du-dropdown-end md:!tw-hidden"
         >
-          <summary className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10 hover:!tw-bg-transparent hover:tw-text-primary-500">
+          <summary aria-label="Open navigation menu" className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10 hover:!tw-bg-transparent hover:tw-text-primary-500">
             {/* navigation-20-filled */}
             <svg
               xmlns="http://www.w3.org/2000/svg"

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./components.css";
@@ -6,6 +7,7 @@ import AOSWrapper from "@/components/Layout/AOSWrapper";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { siteConfig } from "@/lib/site";
 
 const nunitoSans = localFont({
   src: [
@@ -20,10 +22,25 @@ const nunitoSans = localFont({
   ],
 });
 
-export const metadata = {
-  title: "Muhammad Aryo Muzakki",
-  description: "Muhammad Aryo Muzakki Personal Website",
+const siteTitle = `${siteConfig.name} | ${siteConfig.jobTitle}`;
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: { default: siteTitle, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
 };
+
+const gaId =
+  process.env.NEXT_PUBLIC_SITE_ENV === "production"
+    ? process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID
+    : undefined;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -60,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NuqsAdapter>{children}</NuqsAdapter>
         </TooltipProvider>
       </body>
-      <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_SITE_ENV === "production" && process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
+      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
 }

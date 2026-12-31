@@ -6,7 +6,9 @@ import { useEffect } from "react";
 
 const AOSWrapper = () => {
   useEffect(() => {
-    AOS.init();
+    AOS.init({
+      disable: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
 
     return () => {};
   }, []);

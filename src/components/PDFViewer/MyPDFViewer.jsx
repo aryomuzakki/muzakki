@@ -24,6 +24,12 @@ const resizeObserverOptions = {};
 
 const maxWidth = 800;
 
+const escapeHTML = (text) =>
+  text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+
 const isValidDataURL = (string) => {
   const validDataURLRegex =
     /^data:([a-z]+\/[a-z0-9-+.]+(;[a-z0-9-.!#$%*+.{}|~`]+=[a-z0-9-.!#$%*+.{}()_|~`]+)*)?(;base64)?,([a-z0-9!$&',()*+;=\-._~:@\/?%\s<>]*?)$/i;
@@ -111,13 +117,17 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
   };
 
   const highlightPattern = (text, pattern) => {
-    return text.replaceAll(pattern, (value) => `<mark>${value}</mark>`);
+    // the result is written to innerHTML, so escape everything except <mark>
+    return text
+      .split(pattern)
+      .map(escapeHTML)
+      .join(`<mark>${escapeHTML(pattern)}</mark>`);
   };
 
   const textRenderer = useCallback(
     (textItem) =>
       searchQuery.length === 0
-        ? textItem.str
+        ? escapeHTML(textItem.str)
         : highlightPattern(textItem.str, searchQuery),
     [searchQuery],
   );
@@ -160,29 +170,23 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
         setFile(res.data);
       })();
     }
+  }, []);
+
+  useEffect(() => {
+    if (!containerRef) return;
+
+    containerRef.addEventListener("keydown", zoomShortcut);
+    containerRef.addEventListener("wheel", zoomWheel, { passive: false });
 
     return () => {
-      document
-        .getElementsByClassName("document-container")[0]
-        .removeEventListener("keydown", zoomShortcut);
-
-      document
-        .getElementsByClassName("react-pdf__Document")[0]
-        .removeEventListener("wheel", zoomWheel);
+      containerRef.removeEventListener("keydown", zoomShortcut);
+      containerRef.removeEventListener("wheel", zoomWheel);
     };
-  }, []);
+  }, [containerRef]);
 
   const onDocumentLoadSuccess = useCallback(({ numPages: nextNumPages }) => {
     setNumPages(nextNumPages);
-
-    document
-      .getElementsByClassName("document-container")[0]
-      .addEventListener("keydown", zoomShortcut);
-
-    document
-      .getElementsByClassName("react-pdf__Document")[0]
-      .addEventListener("wheel", zoomWheel);
-  });
+  }, []);
 
   const onPageLoadSuccess = (loadedPage) => {
     // console.log("page loaded: ", loadedPage)
@@ -376,6 +380,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               debounce((ev) => {
                 setSearchQuery(ev.target.value);
               }, 500),
+              [],
             )}
             ref={searchQueryBox}
             className="tw-du-input tw-du-input-sm tw-bg-[#1a1a1bbf] tw-shadow-[0_0_4px_0_#00000080] tw-backdrop-blur-[16px] tw-backdrop-saturate-[180%] focus:tw-outline-[#27272a4d]"

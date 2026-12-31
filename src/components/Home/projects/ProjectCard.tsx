@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import SILoader from "../../SILoader";
 import { ProjectData } from "./types";
+import { getThumbnail } from "./thumbnail";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface ProjectCardProps {
@@ -36,7 +37,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ projectData, idx, onOp
               onClick={() => onOpenGallery(projectData)}
             >
               <img
-                src={projectData?.image}
+                src={getThumbnail(projectData.image)}
+                width={800}
+                height={450}
                 alt={"Thumbnail Project " + projectData?.title}
                 className="tw-h-full tw-w-full tw-object-contain tw-object-center tw-transition tw-duration-500 hover:tw-scale-105"
                 loading="lazy"

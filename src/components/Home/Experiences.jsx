@@ -1,27 +1,6 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
-import { experienceList as experienceListData } from "@/app/api/profile/experienceList";
+import { experienceList } from "@/app/api/profile/experienceList";
 
 const Experiences = () => {
-  const [experienceList, setExperienceList] = useState(experienceListData);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch("/api/profile");
-        if (response.ok) {
-          const profileJSON = await response.json();
-          setExperienceList(profileJSON.data.experiences);
-        }
-      } catch (err) {
-        console.error(err.message || err);
-      }
-    })();
-
-    return () => {};
-  }, []);
   return (
     <section
       id="experiences"

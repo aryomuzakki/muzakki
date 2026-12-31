@@ -4,8 +4,6 @@ import { useWindowSize } from "@react-hook/window-size/throttled";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ResponsiveIframeViewer } from "react-responsive-iframe-viewer";
-import "react-responsive-iframe-viewer/dist/style.css";
 
 const VIEW_SIZES = {
   mobile: {
@@ -135,16 +133,12 @@ const WebDemoViewer = ({ url, title }) => {
             className="tw-w-screen tw-pb-4 tw-pr-4"
           >
             {url ? (
-              <div className="tw-h-full tw-overflow-auto">
-                <ResponsiveIframeViewer
+              <div className="tw-h-full tw-overflow-auto tw-pl-4">
+                <iframe
                   src={url}
                   title={title}
-                  {...viewSizeOpts}
-                  showControls={false}
-                  allowResizingX
-                  allowResizingY
-                  className="tw-relative !tw-justify-start tw-pb-8 tw-pl-4 tw-pr-8"
-                  resizableContainerClassName=""
+                  style={{ width: viewSizeOpts.width, height: viewSizeOpts.height }}
+                  className="tw-block tw-border-0 tw-bg-white"
                 />
               </div>
             ) : (

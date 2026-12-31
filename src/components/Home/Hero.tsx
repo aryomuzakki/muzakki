@@ -9,7 +9,7 @@ const Hero = () => {
   ): string => {
     const years =
       (Date.now() - new Date(input).getTime()) / (1000 * 60 * 60 * 24 * 365);
-    const half = Math.round(years * 2) / 2; // round to nearest 0.5
+    const half = Math.floor(years * 2) / 2; // round down to 0.5
     return half % 1 === 0 ? String(half | 0) : String(half);
   };
 
@@ -23,6 +23,8 @@ const Hero = () => {
       </div>
       <div className="glass-bg-primary-2 tw-pointer-events-none tw-relative tw-z-[1] tw-max-w-screen-sm tw-overflow-hidden tw-rounded-lg tw-p-6 md:tw-max-w-3xl lg:tw-max-w-4xl">
         <h1 className="tw-pointer-events-auto tw-mb-2 tw-flex tw-flex-wrap tw-text-4xl tw-font-extrabold tw-uppercase tw-tracking-wider tw-text-primary-100">
+          <span className="tw-sr-only">Muhammad Aryo Muzakki</span>
+          <span aria-hidden="true" className="tw-contents">
           <HyperText
             wrapperClassName="!tw-py-0"
             className="tw-flex-shrink-0 !tw-font-[inherit]"
@@ -41,8 +43,11 @@ const Hero = () => {
             duration={100}
             text="Muzakki"
           />
+          </span>
         </h1>
         <h2 className="tw-pointer-events-auto tw-mb-5 tw-flex tw-flex-wrap tw-text-xl tw-uppercase tw-tracking-widest tw-text-primary-100">
+          <span className="tw-sr-only">Full-Stack Next.js Web Developer</span>
+          <span aria-hidden="true" className="tw-contents">
           <HyperText
             wrapperClassName="!tw-py-0"
             className="tw-flex-shrink-0 !tw-font-[inherit]"
@@ -53,7 +58,7 @@ const Hero = () => {
             wrapperClassName="!tw-py-0"
             className="tw-flex-shrink-0 !tw-font-[inherit]"
             duration={100}
-            text="NEXT JS "
+            text="NEXT.JS "
           />
           <HyperText
             wrapperClassName="!tw-py-0"
@@ -61,6 +66,7 @@ const Hero = () => {
             duration={100}
             text="WEB DEVELOPER"
           />
+          </span>
         </h2>
         <p className="tw-pointer-events-auto tw-mb-5 tw-leading-6 tw-text-primary-100">
           <BlurIn

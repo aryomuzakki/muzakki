@@ -4,7 +4,7 @@ export const projectList = [
     time: "2026",
     role: "Developer",
     title: "SVG Logo Animator",
-    description: "A web app that generate animated SVG logo from uploaded SVG logo.",
+    description: "A web app that generates animated SVG logos from uploaded SVG files.",
     image: "/img/portfolio/animate-svg-logo/svgmate_1.webp",
     imageList: ["/img/portfolio/animate-svg-logo/svgmate_2.webp"],
     links: [
@@ -68,14 +68,14 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "Yayasan Perguruan Sultan Iskandar Muda",
     description:
-      "I rebuilt the official site of Yayasan Perguruan Sultan Iskandar Muda, transforming it into a modern, responsive platform with Next.js and Tailwind CSS. I also created a custom CMS to let administrators easily manage content, announcements, and publications",
+      "I rebuilt the official site of Yayasan Perguruan Sultan Iskandar Muda, transforming it into a modern, responsive platform with Next.js and Tailwind CSS. I also created a custom CMS to let administrators easily manage content, announcements, and publications.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771062307/me/muzakki/portfolio/web_ypsim.webp",
     imageList: [],
     links: [
       {
         icon: "website",
-        url: "https://ypsim.id",
+        url: "https://ypsim.com",
       },
     ],
     tags: ["Next.js", "Tailwind CSS", "CMS"],
@@ -86,7 +86,7 @@ export const projectList = [
     role: "Fullstack Developer",
     title: "Timer Countdown",
     description:
-      "A timer to be used at a presentation or a countdown to something. Using Tauri, it can be installed as Desktop App while it is still available as a website",
+      "A timer to be used at a presentation or a countdown to something. Using Tauri, it can be installed as a desktop app while still being available as a website.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068060/me/muzakki/portfolio/web_timer.webp",
     imageList: [],
@@ -108,7 +108,7 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "QR Generator & Scanner",
     description:
-      "This tool can generate QR Code with costumizable color, icon, shape, and other settings. It can also scan a QR Code with camera or upload an image containing a QR Code",
+      "This tool can generate QR codes with customizable colors, icons, shapes, and other settings. It can also scan a QR code with a camera or from an uploaded image.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068066/me/muzakki/portfolio/web_qrcode.webp",
     imageList: [
@@ -132,7 +132,7 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "WFD RSA 2024",
     description:
-      "A landing page specialized for The 36th World Federation of the Deaf Regional Secretariat for Asia Event in Yogyakarta. Build using HTML CSS and with Bootstrap CSS, but mainly custom CSS.",
+      "A landing page specialized for The 36th World Federation of the Deaf Regional Secretariat for Asia event in Yogyakarta. Built with HTML, Bootstrap, and mainly custom CSS.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068061/me/muzakki/portfolio/web_wfdrsa2024.webp",
     imageList: [],
@@ -150,7 +150,7 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "Satya Terra Bhinneka University",
     description:
-      "This is a University Website for Satya Terra Bhinneka University, on of our client. I build this website using a premium template from Envato. I update the code to match recent version, and modified it as required. There are profiles page, faculties, blogs/publications, and contact page. This website also have multi language feature.",
+      "This is a university website for Satya Terra Bhinneka University, one of our clients. I built this website using a premium template from Envato, updated the code to recent versions, and modified it as required. It has profile, faculty, blog/publication, and contact pages, and supports multiple languages.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068061/me/muzakki/portfolio/web_satyaterrabhinneka.webp",
     imageList: [
@@ -170,7 +170,7 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "Matakail Communication",
     description:
-      "This website is the Main Company website (an Event Organizer). I rebuild from beginning an already existing website built in php into a Next JS website with template from envato. There are company profile landing page, about page, portfolio page, and a contact form where the data will be sent to our gmail and saved to spreadsheet.",
+      "This is the main company website of an event organizer. I rebuilt an existing PHP website from scratch in Next.js, using a template from Envato. It has a company profile landing page, an about page, a portfolio page, and a contact form that sends the data to our Gmail and saves it to a spreadsheet.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068062/me/muzakki/portfolio/web_matakailcommunication.webp",
     imageList: [
@@ -190,7 +190,7 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "Halal Center Indonesia",
     description:
-      "This is a company profile for Halal Center Indonesia, on of our client. Feature included are landing page, blog, contact form that will fill up the Google Spreadsheet, multi language (indonesia and English). The blog data are provided using wordpress",
+      "This is a company profile for Halal Center Indonesia, one of our clients. Features include a landing page, a blog, a contact form that fills a Google Spreadsheet, and multiple languages (Indonesian and English). The blog data is provided by WordPress.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068061/me/muzakki/portfolio/web_halalcenterindonesia.webp",
     imageList: [
@@ -199,7 +199,7 @@ export const projectList = [
     links: [
       {
         icon: "website",
-        url: "https://halal-center-indonesia.muzakki.id",
+        url: "", // halal-center-indonesia.muzakki.id has no DNS record
       },
     ],
     tags: ["Next.js", "WordPress CMS"],
@@ -210,7 +210,7 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "Azisten",
     description:
-      "This is a website for a company that I and my friends once tried to build called Azisten. Azisten is a Company that will help people to clean up their rent-house. The feature are landing page, price list, and a order form that will connect to Whatsapp.",
+      "This is a website for Azisten, a company my friends and I once tried to build to help people clean their rented homes. Features include a landing page, a price list, and an order form that connects to WhatsApp.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1771068062/me/muzakki/portfolio/web_azisten.webp",
     imageList: [
@@ -229,7 +229,7 @@ export const projectList = [
     time: "2022",
     role: "Fullstack Web Developer",
     title: "Digital Registration System",
-    description: "An Online Registration System and Check-in using QR Ticket.",
+    description: "An online registration system with check-in using QR tickets.",
     image: "",
     imageList: [],
     links: [
@@ -262,7 +262,7 @@ export const projectList = [
     time: "2022",
     role: "Fullstack Web Developer",
     title: "Lucky Draw - Random Number",
-    description: "Randomly pick a number in 0 to 3 digits.",
+    description: "Randomly picks a number with up to 3 digits.",
     image: "",
     imageList: [],
     links: [
@@ -279,14 +279,14 @@ export const projectList = [
     role: "Fullstack Web Developer",
     title: "PDF Viewer",
     description:
-      "PDF Viewer built with Next JS to read pdf file. You can see document outline, jump to page, zooming, download, and highlight text. Using this viewer component will avoid issues made by IDM Extension",
+      "PDF viewer built with Next.js to read PDF files. You can see the document outline, jump to a page, zoom, download, and highlight text. Using this viewer component avoids issues caused by the IDM extension.",
     image:
       "https://res.cloudinary.com/aryomuzakki/image/upload/v1758047185/me/muzakki/portfolio/web_pdfviewer.webp",
     imageList: [],
     links: [
       {
         icon: "website",
-        url: "",
+        url: "/cv",
       },
     ],
     tags: ["Next.js", "Tools"],
