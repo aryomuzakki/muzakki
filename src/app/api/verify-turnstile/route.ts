@@ -4,9 +4,11 @@ const DEMO_SECRET_KEY = "1x0000000000000000000000000000000AA";
 
 export async function POST(request: Request) {
   try {
-    const { token } = await request.json();
+    const payload = await request.json().catch(() => null);
+    const token: unknown = payload?.token;
 
-    if (!token) {
+    // Cloudflare tokens are at most 2048 characters
+    if (typeof token !== "string" || !token || token.length > 2048) {
       return NextResponse.json(
         { success: false, message: "Token is required" },
         { status: 400 },
@@ -37,6 +39,7 @@ export async function POST(request: Request) {
     const response = await fetch(verificationUrl, {
       method: "POST",
       body: body.toString(),
+      signal: AbortSignal.timeout(10_000),
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },

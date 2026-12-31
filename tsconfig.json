@@ -17,7 +17,7 @@
     "jsx": "preserve",
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,
-    "strict": false, // change to true when fully migrate
+    "strict": true,
     "baseUrl": ".",
     "paths": {
       "@/*": [

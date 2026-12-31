@@ -13,6 +13,7 @@ const Contact = () => {
   const [turnstileState, setTurnstileState] = useState<"loading" | "success" | "error" | "expired">(
     "loading",
   );
+  const [isMailOpened, setIsMailOpened] = useState(false);
   const [captchaErrorMsg, setCaptchaErrorMsg] = useState("");
   const turnstileRef = useRef<TurnstileInstance>(null);
 
@@ -42,12 +43,12 @@ const Contact = () => {
 
     setIsSubmitting(true);
     setErrorMsg("");
+    setIsMailOpened(false);
     setCaptchaErrorMsg("");
 
     let attemptedVerification = false;
     try {
       const token = turnstileRef.current?.getResponse();
-      console.log("Token from getResponse:", token);
       if (!token) {
         let msg = "";
         if (isInteractive) {
@@ -95,7 +96,11 @@ const Contact = () => {
         message: encodedMessage,
       });
 
-      messageForm.reset();
+      // keep the form filled: the visitor may have no email app set up
+      setIsMailOpened(true);
+      // tokens are single-use, so get a new one for the next message
+      setTurnstileState("loading");
+      turnstileRef.current?.reset();
     } catch (err: unknown) {
       console.error("Submission error:", err);
       if (attemptedVerification) {
@@ -136,6 +141,7 @@ const Contact = () => {
             id="message-form"
             className="tw-flex tw-flex-col tw-gap-8"
             onSubmit={handleSubmit}
+            onReset={() => setIsMailOpened(false)}
           >
             <div className="tw-full tw-flex tw-flex-col tw-gap-x-4 tw-gap-y-8 md:tw-flex-row">
               <label className="tw-du-form-control tw-w-full lg:tw-max-w-xs">
@@ -182,7 +188,14 @@ const Contact = () => {
             </label>
 
             {errorMsg && (
-              <div className="tw-text-sm tw-font-semibold tw-text-red-500">{errorMsg}</div>
+              <div role="alert" className="tw-text-sm tw-font-semibold tw-text-red-500">{errorMsg}</div>
+            )}
+
+            {isMailOpened && (
+              <p role="status" className="tw-text-sm tw-text-primary-300">
+                Your email app should now be open with your message. Please press send there. If
+                nothing opened, email aryo.muzakki@gmail.com directly.
+              </p>
             )}
 
             <div className="tw-flex tw-flex-col">
@@ -208,8 +221,7 @@ const Contact = () => {
               >
                 <TurnstileInvisible
                   ref={turnstileRef}
-                  onSuccess={token => {
-                    console.log("Turnstile onSuccess callback:", token);
+                  onSuccess={() => {
                     setTurnstileState("success");
                     setCaptchaErrorMsg("");
                   }}
@@ -270,7 +282,7 @@ const Contact = () => {
                 }}
                 className="tw-w-full tw-overflow-hidden tw-text-right tw-text-sm tw-font-semibold tw-text-red-500"
               >
-                <span>{captchaErrorMsg}</span>
+                <span role="alert">{captchaErrorMsg}</span>
               </motion.div>
 
               <div className="tw-flex tw-justify-between">

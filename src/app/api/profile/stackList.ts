@@ -1,14 +1,16 @@
+import type { IconName } from "@/components/SILoader";
+
 export const stackList = [
   {
-    "stackName": "Next JS",
+    "stackName": "Next.js",
     "stackIconName": "SiNextdotjs"
   },
   {
-    "stackName": "React JS",
+    "stackName": "React",
     "stackIconName": "SiReact"
   },
   {
-    "stackName": "Typescript",
+    "stackName": "TypeScript",
     "stackIconName": "SiTypescript"
   },
   {
@@ -16,7 +18,7 @@ export const stackList = [
     "stackIconName": "SiTailwindcss"
   },
   {
-    "stackName": "Shadcn UI",
+    "stackName": "shadcn/ui",
     "stackIconName": "SiShadcnui"
   },
   {
@@ -24,7 +26,7 @@ export const stackList = [
     "stackIconName": "SiMotionDev"
   },
   {
-    "stackName": "Tanstack Query",
+    "stackName": "TanStack Query",
     "stackIconName": "SiTanstackQuery"
   },
   {
@@ -36,23 +38,23 @@ export const stackList = [
     "stackIconName": "SiCss3"
   },
   {
-    "stackName": "Javascript",
+    "stackName": "JavaScript",
     "stackIconName": "SiJavascript"
   },
   {
-    "stackName": "Node JS",
+    "stackName": "Node.js",
     "stackIconName": "SiNodedotjs"
   },
   {
-    "stackName": "Express JS",
+    "stackName": "Express.js",
     "stackIconName": "SiExpress"
   },
   {
-    "stackName": "Bootstrap CSS",
+    "stackName": "Bootstrap",
     "stackIconName": "SiBootstrap"
   },
   {
-    "stackName": "SASS/SCSS",
+    "stackName": "Sass/SCSS",
     "stackIconName": "SiSass"
   },
   {
@@ -64,7 +66,7 @@ export const stackList = [
     "stackIconName": "SiGit"
   },
   {
-    "stackName": "Github",
+    "stackName": "GitHub",
     "stackIconName": "SiGithub"
   },
   {
@@ -83,4 +85,4 @@ export const stackList = [
     "stackName": "PM2",
     "stackIconName": "SiPm2"
   },
-]
+] satisfies { stackName: string; stackIconName: IconName }[];

@@ -1,28 +1,7 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import SILoader from "../SILoader";
-import { stackList as stackListData } from "@/app/api/profile/stackList";
+import { stackList } from "@/app/api/profile/stackList";
 
 const Stacks = () => {
-  const [stackList, setStackList] = useState(stackListData);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch("/api/profile");
-        if (response.ok) {
-          const profileJSON = await response.json();
-          setStackList(profileJSON.data.stacks);
-        }
-      } catch (err) {
-        console.error(err.message || err);
-      }
-    })();
-
-    return () => {};
-  }, []);
-
   return (
     <section
       id="stacks"
