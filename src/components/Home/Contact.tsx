@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import { TurnstileInvisible } from "../ui/turnstile-invisible";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const Contact = () => {
@@ -16,6 +16,11 @@ const Contact = () => {
   const [isMailOpened, setIsMailOpened] = useState(false);
   const [captchaErrorMsg, setCaptchaErrorMsg] = useState("");
   const turnstileRef = useRef<TurnstileInstance>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  // the captcha downloads about 300 KiB, so load it only when the form is near
+  const isNearView = useInView(sectionRef, { once: true, margin: "600px 0px" });
+  // fallback in case the scroll check never fires
+  const [isFormUsed, setIsFormUsed] = useState(false);
 
   const openMail = ({ subject, message }: { subject: string; message: string }) => {
     const anchorEl = document.createElement("a");
@@ -41,6 +46,7 @@ const Contact = () => {
       return;
     }
 
+    setIsFormUsed(true);
     setIsSubmitting(true);
     setErrorMsg("");
     setIsMailOpened(false);
@@ -120,6 +126,7 @@ const Contact = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="tw-flex tw-w-full tw-scroll-mt-8 tw-flex-col tw-items-center tw-justify-evenly tw-bg-gradient-primary tw-p-6 sm:tw-scroll-m-0 sm:tw-p-12 lg:tw-p-24"
     >
@@ -140,6 +147,7 @@ const Contact = () => {
           <form
             id="message-form"
             className="tw-flex tw-flex-col tw-gap-8"
+            onFocus={() => setIsFormUsed(true)}
             onSubmit={handleSubmit}
             onReset={() => setIsMailOpened(false)}
           >
@@ -219,49 +227,51 @@ const Contact = () => {
                 }}
                 className="tw-flex tw-w-full tw-justify-end tw-overflow-hidden"
               >
-                <TurnstileInvisible
-                  ref={turnstileRef}
-                  onSuccess={() => {
-                    setTurnstileState("success");
-                    setCaptchaErrorMsg("");
-                  }}
-                  onError={err => {
-                    console.error("Turnstile onError callback:", err);
-                    setTurnstileState("error");
-                    setCaptchaErrorMsg(
-                      "Security verification failed to initialize. We are restarting it, please try again in a moment.",
-                    );
-                    turnstileRef.current?.reset();
-                  }}
-                  onExpire={() => {
-                    console.warn("Turnstile onExpire callback - resetting...");
-                    setTurnstileState("expired");
-                    setIsInteractive(false);
-                    setCaptchaErrorMsg(
-                      "Security verification expired. A new check is running, please wait a moment and try again.",
-                    );
-                    turnstileRef.current?.reset();
-                  }}
-                  onTimeout={() => {
-                    console.warn("Turnstile onTimeout callback - resetting...");
-                    setTurnstileState("expired");
-                    setIsInteractive(false);
-                    setCaptchaErrorMsg(
-                      "Security verification timed out. A new check is running, please wait a moment and try again.",
-                    );
-                    turnstileRef.current?.reset();
-                  }}
-                  onBeforeInteractive={() => {
-                    console.log("Turnstile entering interactive mode");
-                    setIsInteractive(true);
-                    setCaptchaErrorMsg("Please verify to continue.");
-                  }}
-                  onAfterInteractive={() => {
-                    console.log("Turnstile left interactive mode");
-                    setIsInteractive(false);
-                    setCaptchaErrorMsg("");
-                  }}
-                />
+                {(isNearView || isFormUsed) && (
+                  <TurnstileInvisible
+                    ref={turnstileRef}
+                    onSuccess={() => {
+                      setTurnstileState("success");
+                      setCaptchaErrorMsg("");
+                    }}
+                    onError={err => {
+                      console.error("Turnstile onError callback:", err);
+                      setTurnstileState("error");
+                      setCaptchaErrorMsg(
+                        "Security verification failed to initialize. We are restarting it, please try again in a moment.",
+                      );
+                      turnstileRef.current?.reset();
+                    }}
+                    onExpire={() => {
+                      console.warn("Turnstile onExpire callback - resetting...");
+                      setTurnstileState("expired");
+                      setIsInteractive(false);
+                      setCaptchaErrorMsg(
+                        "Security verification expired. A new check is running, please wait a moment and try again.",
+                      );
+                      turnstileRef.current?.reset();
+                    }}
+                    onTimeout={() => {
+                      console.warn("Turnstile onTimeout callback - resetting...");
+                      setTurnstileState("expired");
+                      setIsInteractive(false);
+                      setCaptchaErrorMsg(
+                        "Security verification timed out. A new check is running, please wait a moment and try again.",
+                      );
+                      turnstileRef.current?.reset();
+                    }}
+                    onBeforeInteractive={() => {
+                      console.log("Turnstile entering interactive mode");
+                      setIsInteractive(true);
+                      setCaptchaErrorMsg("Please verify to continue.");
+                    }}
+                    onAfterInteractive={() => {
+                      console.log("Turnstile left interactive mode");
+                      setIsInteractive(false);
+                      setCaptchaErrorMsg("");
+                    }}
+                  />
+                )}
               </motion.div>
 
               <motion.div
