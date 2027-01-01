@@ -13,7 +13,8 @@ export default function HyperText({
   duration = 800,
 
   framerProps = {
-    initial: { opacity: 0, y: -10 },
+    // visible in the static HTML, before hydration
+    initial: false,
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: 3 },
   },

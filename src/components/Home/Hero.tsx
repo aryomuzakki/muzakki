@@ -1,6 +1,5 @@
 import HyperText from "../ui/hyper-text";
 import BlurFade from "../ui/blur-fade";
-import BlurIn from "../ui/blur-in";
 import ParticlesWrapper from "@/components/Home/ParticlesWrapper";
 
 const Hero = () => {
@@ -69,9 +68,8 @@ const Hero = () => {
           </span>
         </h2>
         <p className="tw-pointer-events-auto tw-mb-5 tw-leading-6 tw-text-primary-100">
-          <BlurIn
-            word={`Frontend-focused Fullstack Web Developer with ${yearsExperience()}+ years of experience building responsive, high-performance websites using Next.js, React, and TailwindCSS. Passionate about polished UIs, animations, and optimizing for speed, SEO, and accessibility.`}
-          />
+          {/* plain text on purpose: it is the largest element, so fading it in delays LCP */}
+          {`Frontend-focused Fullstack Web Developer with ${yearsExperience()}+ years of experience building responsive, high-performance websites using Next.js, React, and TailwindCSS. Passionate about polished UIs, animations, and optimizing for speed, SEO, and accessibility.`}
         </p>
         <div className="tw-flex tw-translate-y-1.5 tw-flex-wrap tw-items-center tw-gap-4">
           <BlurFade className="tw-flex" inView>
