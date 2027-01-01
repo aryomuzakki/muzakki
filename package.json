@@ -13,8 +13,8 @@
     "prebuild": "bun run typecheck || echo \"Type errors found (build continues)\"",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "eslint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "lint": "eslint .",
+    "eslint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -44,8 +44,12 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@types/aos": "^3",
+    "@types/lodash.debounce": "^4",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.1.0",
     "@typescript-eslint/eslint-plugin": "^8.79.0",
     "@typescript-eslint/parser": "^8.79.0",
     "autoprefixer": "^10.7.1",

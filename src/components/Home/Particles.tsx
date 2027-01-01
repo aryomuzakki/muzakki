@@ -3,6 +3,8 @@
 import { Particle } from "jparticles";
 import { useEffect, useRef } from "react";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 const Particles = () => {
   const particlesRef = useRef<Particle | null>(null);
 
@@ -21,12 +23,18 @@ const Particles = () => {
     const theParticles = new Particle(".interactive-particles", particleOpts);
     particlesRef.current = theParticles;
 
+    // keep the particles as a still picture; "Play" still starts them
+    const pauseFrame = prefersReducedMotion()
+      ? requestAnimationFrame(() => theParticles.pause())
+      : 0;
+
     theParticles.onDestroy(() => {
       console.log("Particles canvas destroyed");
       particlesRef.current = null;
     });
 
     return () => {
+      cancelAnimationFrame(pauseFrame);
       const el = document.querySelector(".interactive-particles canvas");
       el?.remove();
     };
