@@ -3,6 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import { ExternalLink, ChevronDown } from "lucide-react";
 import BlurIn from "../ui/blur-in";
+import { prefersReducedMotion } from "@/lib/motion";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 interface NavItem {
@@ -12,11 +13,11 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Home", href: "#home" },
-  { label: "Stacks", href: "#stacks" },
-  { label: "Experiences", href: "#experiences" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/#home" },
+  { label: "Stacks", href: "/#stacks" },
+  { label: "Experiences", href: "/#experiences" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 interface NavContentProps {
@@ -76,14 +77,14 @@ const Header: React.FC = () => {
       return;
     }
 
-    e.preventDefault();
     detailsRef.current?.removeAttribute("open");
     desktopDetailsRef.current?.removeAttribute("open");
 
-    const targetHash = href.replace("#", "");
-    const element = document.getElementById(targetHash);
+    // on other pages there is nothing to scroll to, so the link opens the home page
+    const element = document.getElementById(href.replace("/#", ""));
     if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      e.preventDefault();
+      element.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
     }
   };
 

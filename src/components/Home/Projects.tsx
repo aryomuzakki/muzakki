@@ -1,62 +1,36 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import type { LightGallery as LightGalleryInstance } from "lightgallery/lightgallery";
-import type { InitDetail } from "lightgallery/lg-events";
-import LightGallery from "lightgallery/react";
-import lgZoom from "lightgallery/plugins/zoom";
-import lgThumbnail from "lightgallery/plugins/thumbnail";
+import { useState } from "react";
+import Link from "next/link";
 import { useQueryState, parseAsString } from "nuqs";
 
-import { projectList } from "@/app/api/profile/projectList";
+import { ALL, filterProjects, projectCategories } from "@/lib/projects";
 import { ProjectFilters } from "./projects/ProjectFilters";
-import { ProjectCard } from "./projects/ProjectCard";
-import { ProjectData } from "./projects/types";
+import { ProjectGrid } from "./projects/ProjectGrid";
+import { useProjectGallery } from "./projects/useProjectGallery";
+import type { ProjectData } from "./projects/types";
 
-import "lightgallery/css/lightgallery.css";
-import "lightgallery/css/lg-zoom.css";
-import "lightgallery/css/lg-thumbnail.css";
+const PAGE_SIZE = 6;
 
 interface ProjectsViewProps {
-  activeCategory: string;
-  activeTag: string;
+  category: string;
+  limit: number;
   onCategoryChange: (category: string) => void;
-  onTagChange: (tag: string) => void;
+  onShowMore: () => void;
   onOpenGallery: (project: ProjectData) => void;
   children?: React.ReactNode;
 }
 
 const ProjectsView = ({
-  activeCategory,
-  activeTag,
+  category,
+  limit,
   onCategoryChange,
-  onTagChange,
+  onShowMore,
   onOpenGallery,
   children,
 }: ProjectsViewProps) => {
-  // Dynamically extract categories available in the actual list
-  const availableCategories = [
-    "all",
-    ...Array.from(new Set(projectList.flatMap(p => p.categories))),
-  ];
-
-  // Dynamically extract tags for the currently active category
-  const availableTags = [
-    "all",
-    ...Array.from(
-      new Set(
-        projectList
-          .filter(p => activeCategory === "all" || p.categories.includes(activeCategory))
-          .flatMap(p => p.tags),
-      ),
-    ),
-  ];
-
-  const filteredProjects = projectList.filter(project => {
-    const matchesCategory = activeCategory === "all" || project.categories.includes(activeCategory);
-    const matchesTag = activeTag === "all" || project.tags.includes(activeTag);
-    return matchesCategory && matchesTag;
-  });
+  const projects = filterProjects({ category });
+  const remaining = projects.length - limit;
 
   return (
     <section
@@ -73,28 +47,23 @@ const ProjectsView = ({
       </div>
 
       <ProjectFilters
-        activeCategory={activeCategory}
-        activeTag={activeTag}
-        availableCategories={availableCategories}
-        availableTags={availableTags}
+        activeCategory={category}
+        availableCategories={projectCategories}
         onCategoryChange={onCategoryChange}
-        onTagChange={onTagChange}
       />
 
-      {filteredProjects.length > 0 ? (
-        <ul className="tw-grid tw-gap-8 md:tw-grid-cols-2 xl:tw-grid-cols-3">
-          {filteredProjects.map((projectData, idx) => (
-            <ProjectCard
-              key={`${projectData.title}-${idx}`}
-              projectData={projectData}
-              idx={idx}
-              onOpenGallery={onOpenGallery}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="tw-text-primary-300">No projects match this filter.</p>
-      )}
+      <ProjectGrid projects={projects.slice(0, limit)} onOpenGallery={onOpenGallery} />
+
+      <div className="tw-mt-10 tw-flex tw-flex-wrap tw-justify-center tw-gap-4">
+        {remaining > 0 && (
+          <button type="button" className="btn-primary btn-outline" onClick={onShowMore}>
+            Show {Math.min(remaining, PAGE_SIZE)} more
+          </button>
+        )}
+        <Link href="/projects" className="btn-primary">
+          Search all projects
+        </Link>
+      </div>
 
       {children}
     </section>
@@ -104,73 +73,38 @@ const ProjectsView = ({
 const noop = () => {};
 
 /**
- * All projects, unfiltered. The page is static, so the URL filters are only known in the
+ * The first projects, unfiltered. The page is static, so the URL filter is only known in the
  * browser. This is what goes into the HTML for search engines and the first paint.
  */
 export const ProjectsFallback = () => (
   <ProjectsView
-    activeCategory="all"
-    activeTag="all"
+    category={ALL}
+    limit={PAGE_SIZE}
     onCategoryChange={noop}
-    onTagChange={noop}
+    onShowMore={noop}
     onOpenGallery={noop}
   />
 );
 
 const Projects = () => {
-  const [activeCategory, setActiveCategory] = useQueryState(
-    "category",
-    parseAsString.withDefault("all"),
-  );
-  const [activeTag, setActiveTag] = useQueryState("tag", parseAsString.withDefault("all"));
-
-  const lightGallery = useRef<LightGalleryInstance | null>(null);
-
-  const onInit = useCallback((detail: InitDetail) => {
-    if (detail) {
-      lightGallery.current = detail.instance;
-    }
-  }, []);
+  const [category, setCategory] = useQueryState("category", parseAsString.withDefault(ALL));
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const { gallery, openGallery } = useProjectGallery();
 
   const handleCategoryChange = (newCategory: string) => {
-    setActiveCategory(newCategory);
-    setActiveTag("all");
-  };
-
-  const handleOpenGallery = (projectData: ProjectData) => {
-    if (lightGallery.current) {
-      lightGallery.current.refresh([
-        {
-          src: projectData.image,
-          thumb: projectData.image,
-          alt: projectData.title,
-          subHtml: `<div class="lightGallery-captions"><p>${projectData.title}</p></div>`,
-        },
-        ...projectData.imageList.map(img => ({
-          src: img,
-          thumb: img,
-          alt: projectData.title,
-          subHtml: `<div class="lightGallery-captions"><p>${projectData.title}</p></div>`,
-        })),
-      ]);
-      lightGallery.current.openGallery(0);
-    }
+    setCategory(newCategory);
+    setLimit(PAGE_SIZE);
   };
 
   return (
     <ProjectsView
-      activeCategory={activeCategory}
-      activeTag={activeTag}
+      category={category}
+      limit={limit}
       onCategoryChange={handleCategoryChange}
-      onTagChange={setActiveTag}
-      onOpenGallery={handleOpenGallery}
+      onShowMore={() => setLimit(limit + PAGE_SIZE)}
+      onOpenGallery={openGallery}
     >
-      <LightGallery
-        onInit={onInit}
-        elementClassNames="projects"
-        dynamic={true}
-        plugins={[lgZoom, lgThumbnail]}
-      />
+      {gallery}
     </ProjectsView>
   );
 };

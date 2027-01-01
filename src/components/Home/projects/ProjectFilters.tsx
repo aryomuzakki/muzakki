@@ -1,35 +1,27 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { categoryLabels } from "@/lib/projects";
 
 interface ProjectFiltersProps {
   activeCategory: string;
-  activeTag: string;
+  activeTag?: string;
   availableCategories: string[];
-  availableTags: string[];
+  availableTags?: string[];
   onCategoryChange: (category: string) => void;
-  onTagChange: (tag: string) => void;
+  onTagChange?: (tag: string) => void;
 }
-
-const categoryLabels: Record<string, string> = {
-  all: "All",
-  website: "Websites",
-  "browser-extension": "Extensions",
-  "desktop-app": "Desktop Apps",
-  tools: "Tools",
-};
 
 export const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   activeCategory,
   activeTag,
   availableCategories,
-  availableTags,
+  availableTags = [],
   onCategoryChange,
   onTagChange,
 }) => {
   return (
     <div
       className="tw-mb-10 tw-flex tw-w-full tw-flex-col tw-items-center tw-gap-y-4"
-      data-aos="fade-up"
     >
       {/* Category Pills */}
       <div className="tw-flex tw-w-full tw-flex-wrap tw-justify-center tw-gap-3">
@@ -62,7 +54,7 @@ export const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               <button
                 key={t}
                 aria-pressed={isActive}
-                onClick={() => onTagChange(t)}
+                onClick={() => onTagChange?.(t)}
                 className={cn(
                   "tw-rounded-full tw-border tw-px-3.5 tw-py-1 tw-text-xs tw-transition-all tw-duration-300",
                   isActive

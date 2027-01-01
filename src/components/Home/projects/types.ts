@@ -5,6 +5,7 @@ export interface ProjectLink {
 }
 
 export interface ProjectData {
+  slug: string;
   categories: string[];
   time: string;
   role: string;

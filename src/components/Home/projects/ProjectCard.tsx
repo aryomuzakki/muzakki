@@ -9,6 +9,9 @@ interface ProjectCardProps {
   projectData: ProjectData;
   idx: number;
   onOpenGallery: (project: ProjectData) => void;
+  headingLevel?: "h2" | "h4";
+  /** fade in on scroll */
+  animated?: boolean;
 }
 
 const MaybeTooltip = ({ title, children }: { title?: string; children: React.ReactElement }) => {
@@ -23,17 +26,24 @@ const MaybeTooltip = ({ title, children }: { title?: string; children: React.Rea
   );
 };
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({ projectData, idx, onOpenGallery }) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({
+  projectData,
+  idx,
+  onOpenGallery,
+  headingLevel: Heading = "h4",
+  animated = true,
+}) => {
   return (
     <li
         className="tw-flex tw-w-full tw-flex-col tw-gap-y-5 tw-rounded-md tw-bg-primary-800/50 tw-p-7"
-        data-aos="fade-up"
-        data-aos-delay={25 * idx}
+        data-aos={animated ? "fade-up" : undefined}
+        data-aos-delay={animated ? 25 * idx : undefined}
       >
         <div className="tw-w-full tw-overflow-hidden tw-rounded">
           {projectData?.image ? (
             <button
               className="tw-block"
+              aria-label={`Open images of ${projectData.title}`}
               onClick={() => onOpenGallery(projectData)}
             >
               <img
@@ -64,8 +74,22 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ projectData, idx, onOp
             </div>
           )}
         </div>
-        <h4 className="tw-text-2xl tw-font-bold tw-text-primary-100">{projectData?.title}</h4>
+        <Heading className="tw-text-2xl tw-font-bold tw-text-primary-100">
+          <Link
+            href={`/projects/${projectData.slug}`}
+            className="tw-transition tw-duration-300 hover:tw-text-primary-400"
+          >
+            {projectData.title}
+          </Link>
+        </Heading>
         <p className="tw-flex-grow tw-text-primary-300">{projectData?.description}</p>
+        <Link
+          href={`/projects/${projectData.slug}`}
+          className="tw-w-max tw-font-semibold tw-text-primary-400 tw-transition tw-duration-300 hover:tw-text-primary-200"
+        >
+          View details
+          <span className="tw-sr-only"> of {projectData.title}</span> &rarr;
+        </Link>
         <div className="tw-flex tw-items-center tw-justify-between">
           <ul>
             {projectData?.tags?.length > 0 &&
