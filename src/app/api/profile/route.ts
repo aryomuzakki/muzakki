@@ -2,7 +2,7 @@ import { stackList } from "./stackList";
 import { experienceList } from "./experienceList";
 import { projectList } from "./projectList";
 
-export async function GET(request) {
+export async function GET() {
   const data = {
     name: "Muhammad Aryo Muzakki",
     stacks: stackList,

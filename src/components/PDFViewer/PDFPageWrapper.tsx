@@ -1,31 +1,31 @@
 import { useEffect } from "react";
 import { useInView } from "react-intersection-observer";
-import { Page } from "react-pdf";
+import { Page, type PageProps } from "react-pdf";
+
+interface PDFPageWrapperProps
+  extends Pick<PageProps, "width" | "customTextRenderer" | "scale"> {
+  pageNumber: number;
+  setPagesInViewState: React.Dispatch<React.SetStateAction<boolean[]>>;
+}
 
 const PDFPageWrapper = ({
-  index,
   pageNumber,
   width,
   customTextRenderer,
   scale,
-  onPageLoadSuccess,
   setPagesInViewState,
-  ...props
-}) => {
-  const [ref, inView, entry] = useInView({
-    // onChange: inViewChanged,
+}: PDFPageWrapperProps) => {
+  const [ref, inView] = useInView({
     rootMargin: "-56px 0px 0px 0px",
   });
 
   useEffect(() => {
-    if (entry) {
-      setPagesInViewState((prevVal) => {
-        const newVal = [...prevVal];
-        newVal[entry.target.dataset.pageNumber - 1] = inView;
-        return newVal;
-      });
-    }
-  }, [inView]);
+    setPagesInViewState(prevVal => {
+      const newVal = [...prevVal];
+      newVal[pageNumber - 1] = inView;
+      return newVal;
+    });
+  }, [inView, pageNumber, setPagesInViewState]);
 
   return (
     <div>
@@ -34,9 +34,7 @@ const PDFPageWrapper = ({
         width={width}
         customTextRenderer={customTextRenderer}
         scale={scale}
-        onLoadSuccess={onPageLoadSuccess}
         inputRef={ref}
-        {...props}
       />
     </div>
   );

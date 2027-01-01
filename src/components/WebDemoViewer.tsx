@@ -28,18 +28,23 @@ const VIEW_SIZES = {
   },
 };
 
+type ViewSize = keyof typeof VIEW_SIZES;
+
+interface ViewportOptionsProps {
+  viewSize: ViewSize;
+  setViewSize: (viewSize: ViewSize) => void;
+}
+
 // Viewport toggle options
-const ViewportOptions = ({ viewSize, setViewSize }) => {
+const ViewportOptions = ({ viewSize, setViewSize }: ViewportOptionsProps) => {
   return (
     <>
-      {Object.keys(VIEW_SIZES).map((item, idx) => {
+      {(Object.keys(VIEW_SIZES) as ViewSize[]).map((item, idx) => {
         return (
           <li key={idx}>
             <button
               className={`${item === viewSize ? "tw-text-primary-500" : "tw-text-white"} tw-px-2 tw-py-1 tw-text-sm tw-uppercase tw-transition hover:tw-text-primary-500 active:tw-text-primary-300`}
-              onClick={(ev) => {
-                setViewSize(item);
-              }}
+              onClick={() => setViewSize(item)}
             >
               {item.replace(/([a-z])([A-Z])/g, "$1 $2")}
             </button>
@@ -50,14 +55,21 @@ const ViewportOptions = ({ viewSize, setViewSize }) => {
   );
 };
 
-const WebDemoViewer = ({ url, title }) => {
+interface WebDemoViewerProps {
+  url?: string;
+  title?: string;
+}
+
+const WebDemoViewer = ({ url, title }: WebDemoViewerProps) => {
   const params = useSearchParams();
   const [winWidth, winHeight] = useWindowSize();
 
-  const [viewSize, setViewSize] = useState("full");
+  const [viewSize, setViewSize] = useState<ViewSize>("full");
   const [dropdownOpened, setDropdownOpened] = useState(false);
 
-  const [viewSizeOpts, setViewSizeOpts] = useState(VIEW_SIZES[viewSize]);
+  const [viewSizeOpts, setViewSizeOpts] = useState<{ width: number | string; height: number | string }>(
+    VIEW_SIZES[viewSize],
+  );
 
   const paramsURL = params.get("url");
 
@@ -82,8 +94,6 @@ const WebDemoViewer = ({ url, title }) => {
         setViewSizeOpts(VIEW_SIZES[viewSize]);
       }
     }
-
-    return () => {};
   }, [winWidth, winHeight, viewSize]);
 
   return (

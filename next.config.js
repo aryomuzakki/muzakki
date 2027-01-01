@@ -58,7 +58,7 @@ const nextConfig = {
           },
         }),
   },
-  webpack: (config, options) => {
+  webpack: config => {
     // for react-pdf to work
     config.resolve.alias.canvas = false;
 

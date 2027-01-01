@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { stackList } from "@/app/api/profile/stackList";
 import { siteConfig } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
 import Header from "@/components/Layout/Header";
 import Hero from "@/components/Home/Hero";
 import Stacks from "@/components/Home/Stacks";
@@ -28,10 +29,7 @@ const jsonLd = {
 export default function Home() {
   return (
     <main className="tw-min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
       <Header />
       <Hero />
       <div className="tw-relative tw-z-0">

@@ -1,5 +1,9 @@
-export const projectList = [
+import type { ProjectData } from "@/components/Home/projects/types";
+
+// "slug" is the page address: /projects/<slug>. Keep it unchanged once published.
+export const projectList: ProjectData[] = [
   {
+    slug: "svg-logo-animator",
     categories: ["website", "tools"],
     time: "2026",
     role: "Developer",
@@ -17,6 +21,7 @@ export const projectList = [
     tags: ["React", "SVG", "Animation"],
   },
   {
+    slug: "privacy-for-whatsapp-web",
     categories: ["browser-extension", "tools"],
     time: "2026",
     role: "Developer",
@@ -40,6 +45,7 @@ export const projectList = [
     tags: ["Chrome Extension", "Firefox Extension", "Privacy"],
   },
   {
+    slug: "the-khourt",
     categories: ["website"],
     time: "2025",
     role: "Fullstack Web Developer",
@@ -63,6 +69,7 @@ export const projectList = [
     tags: ["React", "Next.js", "Tailwind CSS"],
   },
   {
+    slug: "ypsim",
     categories: ["website"],
     time: "2025",
     role: "Fullstack Web Developer",
@@ -81,6 +88,7 @@ export const projectList = [
     tags: ["Next.js", "Tailwind CSS", "CMS"],
   },
   {
+    slug: "timer-countdown",
     categories: ["desktop-app", "tools"],
     time: "2024",
     role: "Fullstack Developer",
@@ -103,6 +111,7 @@ export const projectList = [
     tags: ["Tauri", "Next.js", "React"],
   },
   {
+    slug: "qr-generator-scanner",
     categories: ["website", "tools"],
     time: "2024",
     role: "Fullstack Web Developer",
@@ -127,6 +136,7 @@ export const projectList = [
     tags: ["Next.js", "QR Code"],
   },
   {
+    slug: "wfd-rsa-2024",
     categories: ["website"],
     time: "2024",
     role: "Fullstack Web Developer",
@@ -145,6 +155,7 @@ export const projectList = [
     tags: ["HTML", "CSS", "Bootstrap", "Landing Page"],
   },
   {
+    slug: "satya-terra-bhinneka-university",
     categories: ["website"],
     time: "2022",
     role: "Fullstack Web Developer",
@@ -165,6 +176,7 @@ export const projectList = [
     tags: ["Next.js", "WordPress CMS", "Multi-language"],
   },
   {
+    slug: "matakail-communication",
     categories: ["website"],
     time: "2022",
     role: "Fullstack Web Developer",
@@ -185,6 +197,7 @@ export const projectList = [
     tags: ["Next.js", "Tailwind CSS", "Landing Page"],
   },
   {
+    slug: "halal-center-indonesia",
     categories: ["website"],
     time: "2022",
     role: "Fullstack Web Developer",
@@ -205,6 +218,7 @@ export const projectList = [
     tags: ["Next.js", "WordPress CMS"],
   },
   {
+    slug: "azisten",
     categories: ["website"],
     time: "2021",
     role: "Fullstack Web Developer",
@@ -225,6 +239,7 @@ export const projectList = [
     tags: ["HTML", "CSS", "Landing Page"],
   },
   {
+    slug: "digital-registration-system",
     categories: ["website"],
     time: "2022",
     role: "Fullstack Web Developer",
@@ -241,6 +256,7 @@ export const projectList = [
     tags: ["QR Code", "Ticketing"],
   },
   {
+    slug: "lucky-draw-spin-wheel",
     categories: ["website", "tools"],
     time: "2022",
     role: "Fullstack Web Developer",
@@ -258,6 +274,7 @@ export const projectList = [
     tags: ["JavaScript", "Canvas"],
   },
   {
+    slug: "lucky-draw-random-number",
     categories: ["website", "tools"],
     time: "2022",
     role: "Fullstack Web Developer",
@@ -274,6 +291,7 @@ export const projectList = [
     tags: ["JavaScript", "Tools"],
   },
   {
+    slug: "pdf-viewer",
     categories: ["website", "tools"],
     time: "2023",
     role: "Fullstack Web Developer",

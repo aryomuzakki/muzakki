@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useResizeObserver } from "@wojtekmaj/react-hooks";
-import { pdfjs, Document, Page, Outline } from "react-pdf";
+import { pdfjs, Document, Outline } from "react-pdf";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
 import debounce from "lodash.debounce";
 import PDFPageWrapper from "./PDFPageWrapper";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 //   'pdfjs-dist/build/pdf.worker.min.js',
@@ -24,111 +25,87 @@ const resizeObserverOptions = {};
 
 const maxWidth = 800;
 
-const escapeHTML = (text) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+const defaultPDF = "/get-raw?filename=data/cv_muhammad_aryo_muzakki&format=dataurl";
 
-const isValidDataURL = (string) => {
+const escapeHTML = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+const isValidDataURL = (string: string) => {
   const validDataURLRegex =
     /^data:([a-z]+\/[a-z0-9-+.]+(;[a-z0-9-.!#$%*+.{}|~`]+=[a-z0-9-.!#$%*+.{}()_|~`]+)*)?(;base64)?,([a-z0-9!$&',()*+;=\-._~:@\/?%\s<>]*?)$/i;
-  const result = validDataURLRegex.test(string);
-  return result;
+  return validDataURLRegex.test(string);
 };
 
-const defaultPDF =
-  "/get-raw?filename=data/cv_muhammad_aryo_muzakki&format=dataurl";
+// the result is written to innerHTML, so escape everything except <mark>
+const highlightPattern = (text: string, pattern: string) =>
+  text.split(pattern).map(escapeHTML).join(`<mark>${escapeHTML(pattern)}</mark>`);
 
-const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
-  const isPDFDataURL = isValidDataURL(pathOrFileData);
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(min, value), max);
+
+const getField = (form: HTMLFormElement, name: string) =>
+  form.elements.namedItem(name) as HTMLInputElement;
+
+interface MyPDFViewerProps {
+  /** a PDF data URL, or an address that returns one as JSON */
+  pathOrFileData?: string;
+  filename?: string;
+}
+
+const MyPDFViewer = ({ pathOrFileData = "", filename = "file.pdf" }: MyPDFViewerProps) => {
+  const isPDFDataURL = useMemo(() => isValidDataURL(pathOrFileData), [pathOrFileData]);
 
   const [file, setFile] = useState(isPDFDataURL ? pathOrFileData : "");
-  const [numPages, setNumPages] = useState();
-  const [containerRef, setContainerRef] = useState(null);
-  const [containerWidth, setContainerWidth] = useState();
-  const [zoomPercentVal, setZoomPercentVal] = useState(100);
-  const [scale, setScale] = useState(zoomPercentVal / 100);
+  const [numPages, setNumPages] = useState(0);
+  const [containerRef, setContainerRef] = useState<HTMLDivElement | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number>();
+  // the two number inputs can be empty while typing
+  const [zoomPercentVal, setZoomPercentVal] = useState<number | "">(100);
+  const [scale, setScale] = useState(1);
 
-  const [currentPageNum, setCurrentPageNum] = useState(0);
-  const [pagesInViewState, setPagesInViewState] = useState([]);
+  const [currentPageNum, setCurrentPageNum] = useState<number | "">(0);
+  const [pagesInViewState, setPagesInViewState] = useState<boolean[]>([]);
 
-  const searchQueryBox = useRef();
+  const searchQueryBox = useRef<HTMLInputElement>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchBarOpen, setIsSearchBarOpen] = useState(false);
   const [isOutlineOpen, setIsOutlineOpen] = useState(false);
 
-  const onResize = useCallback(
-    debounce((entries) => {
-      const [entry] = entries;
+  const firstPageInView = pagesInViewState.findIndex(val => val) + 1;
 
-      if (entry) {
-        setContainerWidth(entry.contentRect.width);
-      }
-    }, 100),
+  const onResize = useMemo(
+    () =>
+      debounce((entries: ResizeObserverEntry[]) => {
+        const [entry] = entries;
+        if (entry) {
+          setContainerWidth(entry.contentRect.width);
+        }
+      }, 100),
     [],
   );
 
   useResizeObserver(containerRef, resizeObserverOptions, onResize);
 
+  const onSearchChange = useMemo(
+    () =>
+      debounce((ev: React.ChangeEvent<HTMLInputElement>) => {
+        setSearchQuery(ev.target.value);
+      }, 500),
+    [],
+  );
+
   useEffect(() => {
-    const pageNum = pagesInViewState.findIndex((val) => val) + 1;
+    setCurrentPageNum(firstPageInView);
+  }, [firstPageInView]);
 
-    setCurrentPageNum(pageNum);
-
-    return () => {};
-  }, [pagesInViewState]);
-
-  const changeScale = (scaling) => {
-    setZoomPercentVal((prevZoom) => {
-      prevZoom = Math.min(Math.max(20, prevZoom + scaling), 200);
-      return prevZoom;
-    });
-    setScale((prevScale) => {
-      prevScale = Math.min(Math.max(0.2, prevScale + scaling / 100), 2);
-      return prevScale;
-    });
-  };
-
-  const zoomShortcut = (ev) => {
-    if (document.activeElement.classList.contains("document-container")) {
-      if (ev.ctrlKey) {
-        if (ev.code === "Equal" || ev.key === "=") {
-          ev.preventDefault();
-          changeScale(10);
-        } else if (ev.code === "Minus" || ev.key === "-") {
-          ev.preventDefault();
-          changeScale(-10);
-        }
-      }
-    }
-  };
-
-  const zoomWheel = (ev) => {
-    if (ev.ctrlKey && Math.abs(ev.deltaY).toString().split(".").length === 1) {
-      ev.preventDefault();
-      if (Math.abs(ev.deltaY) > 50) {
-        changeScale(parseInt(-(ev.deltaY / 10)));
-      } else {
-        changeScale(parseInt(-ev.deltaY));
-      }
-    }
-  };
-
-  const highlightPattern = (text, pattern) => {
-    // the result is written to innerHTML, so escape everything except <mark>
-    return text
-      .split(pattern)
-      .map(escapeHTML)
-      .join(`<mark>${escapeHTML(pattern)}</mark>`);
-  };
+  const changeScale = useCallback((scaling: number) => {
+    setZoomPercentVal(prevZoom => clamp(Number(prevZoom) + scaling, 20, 200));
+    setScale(prevScale => clamp(prevScale + scaling / 100, 0.2, 2));
+  }, []);
 
   const textRenderer = useCallback(
-    (textItem) =>
-      searchQuery.length === 0
-        ? escapeHTML(textItem.str)
-        : highlightPattern(textItem.str, searchQuery),
+    ({ str }: { str: string }) =>
+      searchQuery.length === 0 ? escapeHTML(str) : highlightPattern(str, searchQuery),
     [searchQuery],
   );
 
@@ -138,9 +115,9 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
 
   const toggleSearchBar = () => {
     if (isSearchBarOpen) {
-      searchQueryBox.current.blur();
+      searchQueryBox.current?.blur();
     } else {
-      searchQueryBox.current.focus();
+      searchQueryBox.current?.focus();
     }
     setIsSearchBarOpen(!isSearchBarOpen);
   };
@@ -155,25 +132,45 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
     document.body.removeChild(anchorEl);
   };
 
-  const getRaw = async (url) => {
-    const response = await fetch(url);
-    const data = await response.json();
-    return data;
-  };
-
   useEffect(() => {
     if (isPDFDataURL) {
       setFile(pathOrFileData);
-    } else {
-      (async () => {
-        const res = await getRaw(pathOrFileData || defaultPDF);
-        setFile(res.data);
-      })();
+      return;
     }
-  }, []);
+
+    let isCurrent = true;
+    (async () => {
+      const response = await fetch(pathOrFileData || defaultPDF);
+      const { data } = await response.json();
+      if (isCurrent) setFile(data);
+    })();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isPDFDataURL, pathOrFileData]);
 
   useEffect(() => {
     if (!containerRef) return;
+
+    const zoomShortcut = (ev: KeyboardEvent) => {
+      if (!document.activeElement?.classList.contains("document-container") || !ev.ctrlKey) return;
+
+      if (ev.code === "Equal" || ev.key === "=") {
+        ev.preventDefault();
+        changeScale(10);
+      } else if (ev.code === "Minus" || ev.key === "-") {
+        ev.preventDefault();
+        changeScale(-10);
+      }
+    };
+
+    const zoomWheel = (ev: WheelEvent) => {
+      if (ev.ctrlKey && Number.isInteger(ev.deltaY)) {
+        ev.preventDefault();
+        changeScale(Math.trunc(Math.abs(ev.deltaY) > 50 ? -ev.deltaY / 10 : -ev.deltaY));
+      }
+    };
 
     containerRef.addEventListener("keydown", zoomShortcut);
     containerRef.addEventListener("wheel", zoomWheel, { passive: false });
@@ -182,21 +179,16 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
       containerRef.removeEventListener("keydown", zoomShortcut);
       containerRef.removeEventListener("wheel", zoomWheel);
     };
-  }, [containerRef]);
+  }, [containerRef, changeScale]);
 
-  const onDocumentLoadSuccess = useCallback(({ numPages: nextNumPages }) => {
-    setNumPages(nextNumPages);
+  const onDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
   }, []);
 
-  const onPageLoadSuccess = (loadedPage) => {
-    // console.log("page loaded: ", loadedPage)
-    // console.log("page loaded number: ", loadedPage.pageNumber)
-  };
-
-  const loadError = (error) => {
+  const loadError = (error: Error) => {
     console.log("Error load: ", error.message);
   };
-  const sourceError = (error) => {
+  const sourceError = (error: Error) => {
     console.log("Error source: ", error.message);
   };
 
@@ -210,9 +202,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               <button
                 type="button"
                 className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10"
-                onClick={(ev) => {
-                  toggleOutline();
-                }}
+                onClick={toggleOutline}
               >
                 {/* prettier-ignore */}
                 <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
@@ -224,9 +214,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               <button
                 type="button"
                 className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10"
-                onClick={(ev) => {
-                  toggleOutline();
-                }}
+                onClick={toggleOutline}
               >
                 {/* prettier-ignore */}
                 <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
@@ -241,20 +229,20 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               className="tw-flex"
               onSubmit={(ev) => {
                 ev.preventDefault();
-                const targetPageNum = ev.target.pageNum.value;
+                const pageNumField = getField(ev.currentTarget, "pageNum");
+                const targetPageNum = Number(pageNumField.value);
                 if (targetPageNum < 1) {
-                  ev.target.pageNum.value =
-                    pagesInViewState.findIndex((val) => val) + 1;
+                  pageNumField.value = String(firstPageInView);
                 } else {
                   const targetEl = document.querySelector(
                     `div[data-page-number="${targetPageNum}"]`,
                   );
-                  targetEl.scrollIntoView({ behavior: "smooth" });
+                  targetEl?.scrollIntoView({
+                    behavior: prefersReducedMotion() ? "auto" : "smooth",
+                  });
                 }
               }}
-              onBlur={(ev) => {
-                ev.target.value = pagesInViewState.findIndex((val) => val) + 1;
-              }}
+              onBlur={() => setCurrentPageNum(firstPageInView)}
             >
               <span>
                 page
@@ -264,7 +252,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
                   className="tw-du-input tw-du-input-sm tw-mx-2 tw-w-12 tw-rounded tw-bg-[#48484dbf] tw-text-center tw-backdrop-blur-[16px] tw-backdrop-saturate-[180%]"
                   value={currentPageNum}
                   onChange={(ev) => {
-                    let val =
+                    let val: number | "" =
                       (ev.target.value && parseInt(ev.target.value)) || -1;
                     if (val > numPages) {
                       val = numPages;
@@ -281,16 +269,14 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               className="tw-flex tw-items-center tw-space-x-2"
               onSubmit={(ev) => {
                 ev.preventDefault();
-                let val = parseInt(ev.target.zoomPercent.value) || 100;
+                let val = parseInt(getField(ev.currentTarget, "zoomPercent").value) || 100;
                 if (val < 20) {
                   val = 20;
                 }
                 setScale(val / 100);
                 setZoomPercentVal(val);
               }}
-              onBlur={(ev) => {
-                ev.target.value = scale * 100;
-              }}
+              onBlur={() => setZoomPercentVal(Math.round(scale * 100))}
             >
               <button
                 type="button"
@@ -312,7 +298,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
                   className="grow tw-w-[28px] tw-text-center"
                   value={zoomPercentVal}
                   onChange={(ev) => {
-                    let val =
+                    let val: number | "" =
                       (ev.target.value && parseInt(ev.target.value)) || -1;
                     if (val > 200) {
                       val = 200;
@@ -344,9 +330,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               <button
                 type="button"
                 className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10"
-                onClick={useCallback((ev) => {
-                  toggleSearchBar();
-                })}
+                onClick={toggleSearchBar}
               >
                 {/* prettier-ignore */}
                 <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 32 32">
@@ -356,9 +340,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               <button
                 type="button"
                 className="tw-du-btn tw-du-btn-circle tw-du-btn-ghost tw-du-btn-sm tw-h-10 tw-w-10"
-                onClick={useCallback((ev) => {
-                  downloadPDF();
-                })}
+                onClick={downloadPDF}
               >
                 {/* prettier-ignore */}
                 <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
@@ -376,12 +358,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
             type="text"
             name="searchQuery"
             id="searchQuery"
-            onChange={useCallback(
-              debounce((ev) => {
-                setSearchQuery(ev.target.value);
-              }, 500),
-              [],
-            )}
+            onChange={onSearchChange}
             ref={searchQueryBox}
             className="tw-du-input tw-du-input-sm tw-bg-[#1a1a1bbf] tw-shadow-[0_0_4px_0_#00000080] tw-backdrop-blur-[16px] tw-backdrop-saturate-[180%] focus:tw-outline-[#27272a4d]"
           />
@@ -399,9 +376,7 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
           onSourceError={sourceError}
           onLoadSuccess={onDocumentLoadSuccess}
           options={options}
-          tabIndex={0}
         >
-          {}
           <div
             className={`outline-wrapper glass-bg-dark ${isOutlineOpen ? "tw-left-0" : "-tw-left-96"}`}
           >
@@ -412,9 +387,8 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               <Outline />
             </div>
           </div>
-          {Array.from(new Array(numPages), (el, index) => (
+          {Array.from({ length: numPages }, (_, index) => (
             <PDFPageWrapper
-              index={index}
               key={`page_${index + 1}`}
               pageNumber={index + 1}
               width={
@@ -422,7 +396,6 @@ const MyPDFViewer = ({ pathOrFileData, filename = "file.pdf" }) => {
               }
               customTextRenderer={textRenderer}
               scale={scale}
-              onLoadSuccess={onPageLoadSuccess}
               setPagesInViewState={setPagesInViewState}
             />
           ))}

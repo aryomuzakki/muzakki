@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 import { TurnstileInvisible } from "../ui/turnstile-invisible";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { motion, useInView } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
