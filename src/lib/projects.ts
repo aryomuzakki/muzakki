@@ -18,11 +18,11 @@ const inCategory = (project: ProjectData, category: string) =>
 
 export const projectCategories = [ALL, ...unique(projectList.flatMap(p => p.categories))];
 
-/** Tags used by the projects in a category. */
-export const getTags = (category: string) => [
-  ALL,
-  ...unique(projectList.filter(p => inCategory(p, category)).flatMap(p => p.tags)),
-];
+/** Tags used by the projects in a category, in alphabetical order. */
+export const getTags = (category: string) =>
+  unique(projectList.filter(p => inCategory(p, category)).flatMap(p => p.tags)).sort((a, b) =>
+    a.localeCompare(b),
+  );
 
 const searchText = (project: ProjectData) =>
   [

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQueryState, parseAsString } from "nuqs";
 
-import { ALL, filterProjects, projectCategories } from "@/lib/projects";
+import { ALL, filterProjects } from "@/lib/projects";
 import { ProjectFilters } from "./projects/ProjectFilters";
 import { ProjectGrid } from "./projects/ProjectGrid";
 import { useProjectGallery } from "./projects/useProjectGallery";
@@ -48,8 +48,8 @@ const ProjectsView = ({
 
       <ProjectFilters
         activeCategory={category}
-        availableCategories={projectCategories}
         onCategoryChange={onCategoryChange}
+        className="tw-mb-10 tw-justify-center"
       />
 
       <ProjectGrid projects={projects.slice(0, limit)} onOpenGallery={onOpenGallery} />
